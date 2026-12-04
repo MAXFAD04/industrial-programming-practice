@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run myapp",
+      "type": "shell",
+      "command": "go run ./cmd/myapp",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "Build myapp",
+      "type": "shell",
+      "command": "go build -o bin/myapp.exe ./cmd/myapp",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "Test myapp",
+      "type": "shell",
+      "command": "go test ./...",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    }
+  ]
+}

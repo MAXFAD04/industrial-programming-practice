@@ -1,0 +1,4 @@
+/bin/
+.env
+*.local.ps1
+*.log

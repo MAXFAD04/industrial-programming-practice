@@ -1,0 +1,5 @@
+.env
+*.local.ps1
+/bin/
+*.log
+/pool-results*.csv

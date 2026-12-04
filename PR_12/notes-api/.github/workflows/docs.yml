@@ -1,0 +1,20 @@
+name: API documentation
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go mod download
+      - run: go run -mod=mod github.com/swaggo/swag/cmd/swag init -g cmd/api/main.go -o docs --parseInternal --outputTypes go,json,yaml
+      - run: cp docs/swagger.yaml api/swagger.yaml
+      - run: go mod tidy
+      - run: go run ./cmd/checkspec docs/swagger.json
+      - run: go vet ./...
+      - run: go test ./... -v
+      - run: git diff --exit-code -- docs api/swagger.yaml
+      - run: test -z "$(git ls-files --others --exclude-standard docs api/swagger.yaml)"

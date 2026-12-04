@@ -1,0 +1,240 @@
+openapi: 3.0.3
+info:
+  title: Notes API — Practice 11
+  version: 1.0.0
+  description: In-memory educational CRUD. All data is lost on process restart. No
+    authentication.
+servers:
+- url: http://127.0.0.1:8080
+paths:
+  /api/v1/notes:
+    get:
+      operationId: listNotes
+      responses:
+        '200':
+          description: Notes sorted by id ascending; empty list is []
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Note'
+        '500': &id001
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '504': &id002
+          description: Operation timeout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNote'
+      responses:
+        '201':
+          description: Note created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+          headers:
+            Location:
+              description: Relative URL of created note
+              schema:
+                type: string
+        '400': &id003
+          description: Malformed JSON, invalid id or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': *id001
+        '504': *id002
+        '413':
+          description: Request body exceeds 1 MiB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: application/json required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/notes/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    get:
+      operationId: getNote
+      responses:
+        '200':
+          description: Note found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '400': *id003
+        '404': &id004
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': *id001
+        '504': *id002
+    patch:
+      operationId: patchNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchNote'
+      responses:
+        '200':
+          description: Updated note
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '400': *id003
+        '404': *id004
+        '500': *id001
+        '504': *id002
+        '413':
+          description: Body exceeds 1 MiB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: application/json required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteNote
+      responses:
+        '204':
+          description: Deleted; no response body
+        '400': *id003
+        '404': *id004
+        '500': *id001
+        '504': *id002
+  /health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: Process is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - ok
+components:
+  schemas:
+    Note:
+      type: object
+      required:
+      - id
+      - title
+      - content
+      - createdAt
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+        title:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Omitted before first PATCH
+    CreateNote:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+          description: Trimmed by service. 1..200 Unicode code points after trim.
+        content:
+          type: string
+          nullable: true
+          default: ''
+          description: Omitted or null means empty string.
+    PatchNote:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+        content:
+          type: string
+          nullable: true
+      anyOf:
+      - required:
+        - title
+        properties:
+          title:
+            type: string
+            nullable: false
+      - required:
+        - content
+        properties:
+          content:
+            type: string
+            nullable: false
+      description: At least one non-null field. Null means no change. Empty content
+        clears text. Blank title is rejected.
+    Error:
+      type: object
+      required:
+      - error
+      additionalProperties: false
+      properties:
+        error:
+          type: string

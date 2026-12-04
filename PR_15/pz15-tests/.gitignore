@@ -1,0 +1,5 @@
+/artifacts/
+coverage.out
+coverage.html
+*.test
+*.exe

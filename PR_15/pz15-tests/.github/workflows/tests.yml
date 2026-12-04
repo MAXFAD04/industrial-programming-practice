@@ -1,0 +1,22 @@
+name: Unit tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: true
+      - run: go mod download
+      - run: go vet ./...
+      - run: go test ./... -count=1 -shuffle=on -coverprofile=coverage.out
+      - run: go run ./cmd/covercheck -profile coverage.out -min 70
+      - run: go tool cover -html=coverage.out -o coverage.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            coverage.out
+            coverage.html

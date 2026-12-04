@@ -1,0 +1,32 @@
+name: PZ16 integration
+on: [push, pull_request]
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pz16_test
+          POSTGRES_PASSWORD: local_test_only
+          POSTGRES_DB: notes_test_pz16
+        options: >-
+          --health-cmd "pg_isready -U pz16_test -d notes_test_pz16"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      PZ16_TEST_DATABASE_URL: postgres://pz16_test:local_test_only@localhost:5432/notes_test_pz16?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go mod download
+      - run: go vet ./...
+      - run: go vet -tags=integration ./integration
+      - run: go test ./... -count=1
+      - run: go test -tags=integration ./integration -count=1 -parallel=4 -v
