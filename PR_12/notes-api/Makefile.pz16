@@ -1,0 +1,7 @@
+.PHONY: pz16-up pz16-down pz16-test
+pz16-up:
+	docker compose -p notes-pz16-test -f compose.pz16.test.yaml up -d --wait
+pz16-down:
+	docker compose -p notes-pz16-test -f compose.pz16.test.yaml down
+pz16-test:
+	PZ16_TEST_DATABASE_URL='postgres://pz16_test:local_test_only@127.0.0.1:54321/notes_test_pz16?sslmode=disable' go test -tags=integration ./integration -count=1 -parallel=4 -v

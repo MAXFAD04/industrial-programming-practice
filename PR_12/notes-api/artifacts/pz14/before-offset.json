@@ -1,0 +1,12 @@
+{
+  "c": 16,
+  "error_rate": 0,
+  "errors": 0,
+  "n": 500,
+  "p95_ms_all_requests": 86.1676,
+  "p99_ms_all_requests": 96.4965,
+  "rps": 225.50306124915704,
+  "seconds": 2.2172648,
+  "successful_rps": 225.50306124915704,
+  "url": "http://127.0.0.1:18080/api/v1/lab/offset?offset=90000\u0026limit=50"
+}

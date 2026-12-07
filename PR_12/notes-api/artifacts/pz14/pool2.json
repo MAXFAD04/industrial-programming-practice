@@ -1,0 +1,12 @@
+{
+  "c": 16,
+  "error_rate": 1,
+  "errors": 500,
+  "n": 500,
+  "p95_ms_all_requests": 2.1436,
+  "p99_ms_all_requests": 3.263,
+  "rps": 12166.84146362236,
+  "seconds": 0.0410953,
+  "successful_rps": 0,
+  "url": "http://127.0.0.1:18080/api/v1/lab/keyset?after_time=\u0026after_id=30001\u0026limit=50"
+}

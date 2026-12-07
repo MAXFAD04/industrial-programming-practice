@@ -1,0 +1,252 @@
+basePath: /api/v1
+definitions:
+  core.ErrorResponse:
+    properties:
+      error:
+        example: not_found
+        type: string
+    type: object
+  core.Note:
+    properties:
+      content:
+        example: Это тест
+        type: string
+      createdAt:
+        example: "2026-01-01T12:00:00Z"
+        type: string
+      id:
+        example: 1
+        type: integer
+      title:
+        example: Первая заметка
+        type: string
+      updatedAt:
+        example: "2026-01-01T12:01:00Z"
+        type: string
+    type: object
+  core.NoteCreate:
+    properties:
+      content:
+        example: Текст заметки
+        type: string
+      title:
+        example: Новая заметка
+        maxLength: 200
+        minLength: 1
+        type: string
+    required:
+    - title
+    type: object
+  core.NoteUpdate:
+    properties:
+      content:
+        example: Новый текст
+        type: string
+      title:
+        example: Обновлено
+        maxLength: 200
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Учебный REST CRUD из ПЗ11 с code-first Swagger-документацией. Данные
+    находятся в памяти и исчезают после рестарта. Пагинации, поиска и авторизации
+    нет.
+  title: Notes API
+  version: 1.0.0
+paths:
+  /notes:
+    get:
+      description: Возвращает все заметки по id ASC. Пагинации, q и X-Total-Count
+        нет. Пустой результат — [].
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/core.Note'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+      summary: Список заметок по возрастанию id
+      tags:
+      - notes
+    post:
+      consumes:
+      - application/json
+      description: Title после TrimSpace содержит 1..200 кодовых точек. Content необязателен,
+        null трактуется как пустая строка. ID и время задаёт сервер. Тело не более
+        1 MiB, неизвестные поля запрещены.
+      parameters:
+      - description: Новая заметка
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/core.NoteCreate'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          headers:
+            Location:
+              description: /api/v1/notes/{id}
+              type: string
+          schema:
+            $ref: '#/definitions/core.Note'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+      summary: Создать заметку
+      tags:
+      - notes
+  /notes/{id}:
+    delete:
+      parameters:
+      - description: Положительный ID
+        format: int64
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+      summary: Удалить заметку
+      tags:
+      - notes
+    get:
+      parameters:
+      - description: Положительный ID
+        format: int64
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/core.Note'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+      summary: Получить заметку по ID
+      tags:
+      - notes
+    patch:
+      consumes:
+      - application/json
+      description: Требуется хотя бы одно non-null поле. Content пустой строкой очищает
+        текст, null означает отсутствие изменения. Пустой/пробельный title запрещён.
+        CreatedAt не меняется. Тело не более 1 MiB.
+      parameters:
+      - description: Положительный ID
+        format: int64
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      - description: Поля для изменения
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/core.NoteUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/core.Note'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/core.ErrorResponse'
+      summary: Обновить заметку частично
+      tags:
+      - notes
+swagger: "2.0"

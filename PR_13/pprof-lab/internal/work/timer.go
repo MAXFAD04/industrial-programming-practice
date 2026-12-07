@@ -1,11 +1,11 @@
 package work
 
 import (
-    "log"
-    "time"
+	"log"
+	"time"
 )
 
 func TimeIt(name string) func() {
-    start:=time.Now()
-    return func(){log.Printf("%s took %s",name,time.Since(start))}
+	start := time.Now()
+	return func() { log.Printf("%s took %s", name, time.Since(start)) }
 }

@@ -1,0 +1,12 @@
+{
+  "c": 16,
+  "error_rate": 0,
+  "errors": 0,
+  "n": 500,
+  "p95_ms_all_requests": 3.9849,
+  "p99_ms_all_requests": 5.6927,
+  "rps": 6785.825767137603,
+  "seconds": 0.073683,
+  "successful_rps": 6785.825767137603,
+  "url": "http://127.0.0.1:18080/api/v1/lab/search?q=redis\u0026limit=50"
+}

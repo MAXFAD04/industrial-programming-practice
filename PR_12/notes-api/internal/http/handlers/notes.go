@@ -48,7 +48,7 @@ func fail(w http.ResponseWriter,err error){
 }
 
 // ListNotes godoc
-// @Summary Список заметок
+// @Summary Список заметок по возрастанию id
 // @Description Возвращает все заметки по id ASC. Пагинации, q и X-Total-Count нет. Пустой результат — [].
 // @Tags notes
 // @Produce json
